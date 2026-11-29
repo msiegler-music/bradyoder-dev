@@ -561,7 +561,7 @@ window.addEventListener("popstate", () => {
 
 // Configure PDF.js worker
 // Application build version constant for cache busting & runtime display
-const APP_BUILD_VERSION = "v1.49";
+const APP_BUILD_VERSION = "v1.50";
 
 if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1715,8 +1715,13 @@ function compressMeasureWhitespaceFancy(html, isFancy) {
                             chordMatches.push(mStart + cm.index);
                         }
 
-                        if (chordMatches.length >= tokens.length && tIdx < chordMatches.length) {
+                        if (isRhythmHits && chordMatches.length >= tokens.length && tIdx < chordMatches.length) {
                             targetPos = chordMatches[tIdx];
+                        } else if (!isRhythmHits && targetMeasureIdx < origBarStarts.length) {
+                            const origMStart = origBarStarts[targetMeasureIdx];
+                            const origMEnd = (targetMeasureIdx + 1 < origBarStarts.length) ? origBarStarts[targetMeasureIdx + 1] : rawNext.length;
+                            const ratio = (tok.start - origMStart) / Math.max(1, origMEnd - origMStart);
+                            targetPos = Math.round(mStart + ratio * Math.max(1, mEnd - mStart));
                         } else {
                             targetPos = mStart + 1 + tIdx * 5;
                         }
@@ -1853,7 +1858,7 @@ function compressMeasureWhitespaceFancy(html, isFancy) {
 
 function formatVoltaEndings(html, isFancy) {
     if (!html || !isFancy) return html;
-    const ENDING_HDR_REGEX = /(?:\b|\s)(1\.[_\s]+(?:2\.|➔|->|\uf0e0)[_\s]*)/i;
+    const ENDING_HDR_REGEX = /(?:\b|\s)(1\.[_\s]+(?:[1-9]\/[1-9][_\s]+)*(?:2\.|➔|->|\uf0e0)[_\s]*)/i;
 
     const paras = html.match(/<p[^>]*>[\s\S]*?<\/p>/gi);
     if (!paras || paras.length === 0) return html;
@@ -1953,10 +1958,20 @@ function formatVoltaEndings(html, isFancy) {
                     }
 
                     let e1_start_bar = null;
-                    if (delimsBefore.length >= barsInE1) {
-                        e1_start_bar = delimsBefore[delimsBefore.length - barsInE1];
-                    } else if (delimsBefore.length > 0) {
-                        e1_start_bar = delimsBefore[0];
+                    if (m1) {
+                        for (const d of delimsBefore) {
+                            if (d.start >= m1.index - 3) {
+                                e1_start_bar = d;
+                                break;
+                            }
+                        }
+                    }
+                    if (!e1_start_bar) {
+                        if (delimsBefore.length >= barsInE1) {
+                            e1_start_bar = delimsBefore[delimsBefore.length - barsInE1];
+                        } else if (delimsBefore.length > 0) {
+                            e1_start_bar = delimsBefore[0];
+                        }
                     }
 
                     const mainBody = e1_start_bar ? rawNext.slice(0, e1_start_bar.start) : '';
@@ -1965,12 +1980,13 @@ function formatVoltaEndings(html, isFancy) {
                     const trailingChords = e2_end_bar ? rawNext.slice(e2_end_bar.start) : '';
 
                     const v1 = `<span class="volta-box volta-1"><span class="volta-num">1.</span><span class="volta-content">${ending1Content}:||</span></span>`;
-                    const v2 = `<span class="volta-box volta-2"><span class="volta-num">2.</span><span class="volta-content">${ending2Content}</span></span>`;
+                    const hasV2Content = ending2Content.trim().length > 0;
+                    const v2 = hasV2Content ? `<span class="volta-box volta-2"><span class="volta-num">2.</span><span class="volta-content">${ending2Content}</span></span>` : '';
 
                     const sep = mainBody.endsWith('|') ? '' : '|';
 
                     const plainBeforeV2 = mainBody + sep + `1. ${ending1Content}:|| `;
-                    const plainBeforeTrailing = plainBeforeV2 + `2. ${ending2Content} `;
+                    const plainBeforeTrailing = plainBeforeV2 + (hasV2Content ? `2. ${ending2Content} ` : '');
 
                     if (interveningAnnot) {
                         const v2AnnotP = ' '.repeat(Math.max(1, plainBeforeV2.length)) + interveningAnnot;
@@ -1980,7 +1996,7 @@ function formatVoltaEndings(html, isFancy) {
                         outParas.push(`<p>${trailingAnnotP}</p>`);
                     }
 
-                    const chordP = `<p>${mainBody}${sep}${v1} ${v2}${trailingChords}</p>`;
+                    const chordP = `<p>${mainBody}${sep}${v1}${v2 ? ' ' + v2 : ''}${trailingChords}</p>`;
                     outParas.push(chordP);
                     i = targetIdx + 1;
                     continue;

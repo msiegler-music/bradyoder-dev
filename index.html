@@ -851,6 +851,10 @@
             font-size: calc(1rem * var(--chart-font-scale));
             line-height: 1.5;
             color: #27272a;
+            overflow-x: auto;
+        }
+        .docx-content.docx-fancy-mode p:has(.volta-box) {
+            white-space: nowrap;
         }
         /* Style/Fancy toggle: when NOT fancy, flatten sup/sub to normal line-height and uniform baseline */
         .docx-content:not(.docx-fancy-mode) sup,
@@ -1420,7 +1424,7 @@
                     <div class="settings-version-info">
                         <span>App Version:</span>
                         <div style="display: flex; align-items: center; gap: 6px;">
-                            <span id="app-version-badge" class="settings-version-tag">v1.49</span>
+                            <span id="app-version-badge" class="settings-version-tag">v1.50</span>
                             <button type="button" id="force-reload-btn" class="settings-reload-btn" title="Force reload (clear cache)">🔄</button>
                         </div>
                     </div>
@@ -1522,6 +1526,6 @@
     </div>
 
     <!-- Application Script -->
-    <script src="app.js?v=1.49"></script>
+    <script src="app.js?v=1.50"></script>
 </body>
 </html>

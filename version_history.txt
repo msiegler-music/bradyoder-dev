@@ -453,5 +453,14 @@ v3.49 - Deterministic Chart Priority, Missing Birds Charts & Standardized Mode L
 - Standardized ("de-Braded") chart version selector labels into clean musical modes:
   `Letters (Concert)`, `Numbers`, and `Guitar Capo` with format suffix.
 - Incremented cache buster to v=1.49.
+
+v3.50 - Visual QA Fixes: Volta Wrapping, Proportional Measure Offsets & Carnival Balloons PDF (Nov 29, 2026)
+--------------------------------------------------------------------------------
+- Prevented `.volta-box` paragraphs from wrapping `2.` or trailing `||` onto a second line (`white-space: nowrap` + `overflow-x: auto`).
+- Updated `ENDING_HDR_REGEX` to match voltas with embedded meter shifts (e.g. `1.______ 2/2__4/2 2.______` in *Carnival Balloons*).
+- Suppressed empty `2.` volta boxes when no second ending follows `:||` (e.g. *Went Away Sad* Chorus 2) and improved `1.` start-bar anchoring.
+- Updated `compressMeasureWhitespaceFancy` to preserve proportional intra-measure offsets for time signatures and `←` arrows.
+- Removed mismatched `carnival_balloons-LETTERS.docx.pdf` from `charts.csv`.
+- Incremented cache buster to v=1.50.
 ================================================================================
 
