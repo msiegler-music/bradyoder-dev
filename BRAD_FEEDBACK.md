@@ -131,6 +131,11 @@ A specialized Gemini-powered intake pipeline (runnable via CLI or web endpoint):
    - Saves normalized `.docx` / `.pdf` directly to `charts/input/`.
    - Upserts record into `songs.csv`, `charts.csv`, and `lyrics.csv`.
    - Performs automated schema and link validation before landing.
+4. **Uptake QA & Alignment Checklist (Learned from 35-Song Audit)**:
+   - **Chart Priority**: Always register `LETTERS` > `NUMBERS` > `GTR` (`.docx` before `.pdf`).
+   - **Tag-Safe Chord Formatting**: Never run chord regexes across raw HTML tags (`<em>` -> `m>`).
+   - **Time-Sig & Volta Protection**: Preserve `2/4`, `3/4`, `4/4` from chord superscripting (`C²/4`) and keep `.volta-box` lines `white-space: nowrap`.
+   - **Visual Verification**: Capture side-by-side Fancy DOCX vs `LETTERS (pdf)` screenshots on `http://localhost:8080/?song=<slug>` to confirm voltas, arrows (`←`), and time signatures align over the same measures.
 
 ---
 

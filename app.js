@@ -561,7 +561,7 @@ window.addEventListener("popstate", () => {
 
 // Configure PDF.js worker
 // Application build version constant for cache busting & runtime display
-const APP_BUILD_VERSION = "v1.50";
+const APP_BUILD_VERSION = "v1.51";
 
 if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1545,14 +1545,19 @@ function formatChordsFancy(html) {
     paragraphs.forEach(p => {
         const text = p.textContent || "";
         if (text.includes('|') || text.includes('||:') || text.includes(':||')) {
-            p.innerHTML = p.innerHTML.replace(CHORD_TOKEN_REGEX, (match, soloSlash, root, qualityAndExt, bass, bassExt) => {
-                if (soloSlash) {
-                    const pitch = soloSlash.slice(1);
-                    const capPitch = pitch.charAt(0).toUpperCase() + pitch.slice(1).replace(/#/g, '♯').replace(/b/g, '♭');
-                    return isFancyFormattingMode ? `/<sub>${capPitch}</sub>` : `/${capPitch}`;
-                }
-                return formatChordTokenHtml(root, qualityAndExt, bass, bassExt, isFancyFormattingMode);
-            });
+            const parts = p.innerHTML.split(/(<[^>]+>)/g);
+            for (let k = 0; k < parts.length; k += 2) {
+                parts[k] = parts[k].replace(CHORD_TOKEN_REGEX, (match, soloSlash, root, qualityAndExt, bass, bassExt) => {
+                    if (/^[1-9]\/[1-9]$/.test(match)) return match;
+                    if (soloSlash) {
+                        const pitch = soloSlash.slice(1);
+                        const capPitch = pitch.charAt(0).toUpperCase() + pitch.slice(1).replace(/#/g, '♯').replace(/b/g, '♭');
+                        return isFancyFormattingMode ? `/<sub>${capPitch}</sub>` : `/${capPitch}`;
+                    }
+                    return formatChordTokenHtml(root, qualityAndExt, bass, bassExt, isFancyFormattingMode);
+                });
+            }
+            p.innerHTML = parts.join('');
         } else if (text.includes('capo') || (text.includes('(') && text.includes(')'))) {
             p.innerHTML = p.innerHTML.replace(/\(([^)]+)\)/g, (parenMatch, innerContent) => {
                 const formattedInner = innerContent.replace(CHORD_TOKEN_REGEX, (match, soloSlash, root, qualityAndExt, bass, bassExt) => {

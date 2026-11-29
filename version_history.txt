@@ -462,5 +462,13 @@ v3.50 - Visual QA Fixes: Volta Wrapping, Proportional Measure Offsets & Carnival
 - Updated `compressMeasureWhitespaceFancy` to preserve proportional intra-measure offsets for time signatures and `←` arrows.
 - Removed mismatched `carnival_balloons-LETTERS.docx.pdf` from `charts.csv`.
 - Incremented cache buster to v=1.50.
+
+v3.51 - Protect HTML Tags & Time Signatures in Chord Formatter (Nov 29, 2026)
+--------------------------------------------------------------------------------
+- Split `p.innerHTML` on HTML tags before running `CHORD_TOKEN_REGEX` in `formatChordsFancy`,
+  eliminating literal `m>` / `em>` tag corruption in *French Song* and *Stalking Poetry*.
+- Prevented time signatures (`2/4`, `3/4`, etc.) from being superscripted as chord extensions
+  (e.g. `| C 2/4|` in *Home Team*).
+- Incremented cache buster to v=1.51.
 ================================================================================
 
