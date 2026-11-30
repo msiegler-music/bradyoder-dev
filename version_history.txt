@@ -470,5 +470,12 @@ v3.51 - Protect HTML Tags & Time Signatures in Chord Formatter (Nov 29, 2026)
 - Prevented time signatures (`2/4`, `3/4`, etc.) from being superscripted as chord extensions
   (e.g. `| C 2/4|` in *Home Team*).
 - Incremented cache buster to v=1.51.
+
+v3.52 - Same-Line Volta Splitting (Pocket Knife, Sugar Town) & Carnival Balloons Header (Nov 29, 2026)
+--------------------------------------------------------------------------------
+- Pre-split paragraphs that combine `1.___ 2.___` with `||: ... :||` on the same line
+  (fixes `TEXT_LOSS` in *Pocket Knife* and `CH TAG:||` swallowing in *Sugar Town*).
+- Updated `ENDING_HDR_REGEX` to match `2/2__4/22.______` in *Carnival Balloons* `VERSE 2`.
+- Incremented cache buster to v=1.52.
 ================================================================================
 

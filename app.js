@@ -561,7 +561,7 @@ window.addEventListener("popstate", () => {
 
 // Configure PDF.js worker
 // Application build version constant for cache busting & runtime display
-const APP_BUILD_VERSION = "v1.51";
+const APP_BUILD_VERSION = "v1.52";
 
 if (window.pdfjsLib) {
     pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -1863,10 +1863,29 @@ function compressMeasureWhitespaceFancy(html, isFancy) {
 
 function formatVoltaEndings(html, isFancy) {
     if (!html || !isFancy) return html;
-    const ENDING_HDR_REGEX = /(?:\b|\s)(1\.[_\s]+(?:[1-9]\/[1-9][_\s]+)*(?:2\.|➔|->|\uf0e0)[_\s]*)/i;
+    const ENDING_HDR_REGEX = /(?:\b|\s)(1\.[_\s]+(?:[1-9]\/[1-9][_\s]*)*(?:2\.|➔|->|\uf0e0)[_\s]*)/i;
 
-    const paras = html.match(/<p[^>]*>[\s\S]*?<\/p>/gi);
-    if (!paras || paras.length === 0) return html;
+    const rawParas = html.match(/<p[^>]*>[\s\S]*?<\/p>/gi);
+    if (!rawParas || rawParas.length === 0) return html;
+
+    // Pre-split any paragraph that combines a 1.___ 2.___ header with '||: ... :||' on the same line
+    // (e.g. pocket-knife CHORUS 1 & 2, sugar-town CHORUS 3)
+    const paras = [];
+    for (const p of rawParas) {
+        const txt = p.replace(/<[^>]+>/g, '');
+        const mSameLine = txt.match(ENDING_HDR_REGEX);
+        if (mSameLine && txt.includes(':||')) {
+            const afterHdrIdx = mSameLine.index + mSameLine[0].length;
+            const chordStartRel = txt.slice(afterHdrIdx).search(/\|\|:|\|/);
+            if (chordStartRel !== -1) {
+                const splitIdx = afterHdrIdx + chordStartRel;
+                paras.push(`<p>${txt.slice(0, splitIdx)}</p>`);
+                paras.push(`<p>${txt.slice(splitIdx)}</p>`);
+                continue;
+            }
+        }
+        paras.push(p);
+    }
 
     const outParas = [];
     let i = 0;
